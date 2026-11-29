@@ -1,0 +1,1 @@
+"""KitDesk application package."""

@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{% block title %}KitDesk{% endblock %} | KitDesk</title>
+  <link rel="stylesheet" href="/static/styles.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a href="/catalog" class="brand">
+        <span class="brand-mark">KD</span>
+        <span class="brand-title">KitDesk</span>
+        <span class="brand-sub">Lab Hardware Counter</span>
+      </a>
+
+      <nav class="nav" aria-label="Primary">
+        <a href="/catalog" class="{% if page_name == 'catalog' %}active{% endif %}" data-testid="nav-catalog">Catalog</a>
+        <a href="/checkout" class="{% if page_name == 'checkout' %}active{% endif %}" data-testid="nav-checkout">
+          Tray <span class="tray-pill" data-testid="tray-count">{{ tray_count }}</span>
+        </a>
+        <a href="/request" class="{% if page_name == 'request' %}active{% endif %}" data-testid="nav-request">Custom Request</a>
+        <a href="/orders" class="{% if page_name == 'orders' %}active{% endif %}" data-testid="nav-orders">Orders</a>
+
+        {% if user %}
+          <div class="user-chip" data-testid="user-badge">
+            <span>{{ user.full_name }} (<span class="mono">{{ user.roll_number }}</span>)</span>
+            <form method="post" action="/logout" style="margin:0;">
+              <button type="submit" class="btn btn-secondary btn-small" data-testid="logout-btn">Sign out</button>
+            </form>
+          </div>
+        {% else %}
+          <a href="/login" class="btn btn-small" data-testid="nav-login">Sign in</a>
+        {% endif %}
+      </nav>
+    </div>
+  </header>
+
+  <main class="container">
+    {% block content %}{% endblock %}
+  </main>
+
+  <footer class="footer">
+    <span>KitDesk Campus Hardware Counter: check out kits for up to 7 days and return cables with the board.</span>
+    <span class="mono">FAST-NUCES ST Project | Anas (23F-3094) &amp; Usman (23F-3010)</span>
+  </footer>
+</body>
+</html>

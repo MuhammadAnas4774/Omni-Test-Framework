@@ -1,0 +1,78 @@
+{% extends "base.html" %}
+{% block title %}Custom Request{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div>
+    <h1>Custom Component &amp; Print Request</h1>
+    <p>Submit a requisition when your project needs parts not listed in the standard catalog.</p>
+  </div>
+  <a href="/orders" class="btn btn-secondary">View Request History</a>
+</div>
+
+{% if error %}
+  <div class="alert alert-error" role="alert" data-testid="request-error">{{ error }}</div>
+{% endif %}
+
+{% if success_ticket %}
+  <div class="alert alert-success" data-testid="request-success">
+    Request logged as <strong class="mono" data-testid="ticket-code">{{ success_ticket.ticket_code }}</strong> for
+    <strong>{{ success_ticket.item_title }}</strong> (Qty {{ success_ticket.quantity }}, {{ success_ticket.priority }}).
+  </div>
+{% endif %}
+
+<form method="post" action="/request" class="card" novalidate>
+  <div class="form-grid">
+    <div>
+      <label for="requester_name">Requester Name</label>
+      <input id="requester_name" name="requester_name" type="text" value="{{ form_data.requester_name }}" data-testid="req-name">
+    </div>
+    <div>
+      <label for="contact_email">University Email</label>
+      <input id="contact_email" name="contact_email" type="email" value="{{ form_data.contact_email }}" data-testid="req-email">
+    </div>
+    <div>
+      <label for="roll_number">Roll Number</label>
+      <input id="roll_number" name="roll_number" type="text" value="{{ form_data.roll_number }}" placeholder="23F-3094" data-testid="req-roll">
+    </div>
+    <div>
+      <label for="category">Request Category</label>
+      <select id="category" name="category" data-testid="req-category">
+        <option value="New Component" {% if form_data.category == 'New Component' %}selected{% endif %}>New Component</option>
+        <option value="3D Print / PCB" {% if form_data.category == '3D Print / PCB' %}selected{% endif %}>3D Print / PCB</option>
+        <option value="Bench Repair" {% if form_data.category == 'Bench Repair' %}selected{% endif %}>Bench Repair</option>
+        <option value="Lab Manual Print" {% if form_data.category == 'Lab Manual Print' %}selected{% endif %}>Lab Manual Print</option>
+      </select>
+    </div>
+    <div>
+      <label for="item_title">Part / Print Specification</label>
+      <input id="item_title" name="item_title" type="text" value="{{ form_data.item_title }}" placeholder="MPU-6050 IMU Breakout" data-testid="req-title">
+    </div>
+    <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">
+      <div>
+        <label for="quantity">Quantity</label>
+        <input id="quantity" name="quantity" type="number" value="{{ form_data.quantity }}" min="1" max="50" data-testid="req-qty">
+      </div>
+      <div>
+        <label for="priority">Priority</label>
+        <select id="priority" name="priority" data-testid="req-priority">
+          <option value="Standard" {% if form_data.priority == 'Standard' %}selected{% endif %}>Standard</option>
+          <option value="Urgent" {% if form_data.priority == 'Urgent' %}selected{% endif %}>Urgent</option>
+        </select>
+      </div>
+    </div>
+    <div class="full">
+      <label for="justification">Project Justification</label>
+      <textarea id="justification" name="justification" rows="3" placeholder="Explain the course lab or prototype milestone requiring this part." data-testid="req-justification">{{ form_data.justification }}</textarea>
+    </div>
+    <div class="full">
+      <label class="check-row" style="font-weight:400;">
+        <input type="checkbox" name="agree_policy" value="yes" {% if form_data.agree_policy %}checked{% endif %} data-testid="req-policy">
+        I confirm the requested hardware will be returned or accounted for under lab policy.
+      </label>
+    </div>
+    <div class="full">
+      <button type="submit" class="btn" data-testid="submit-request">Submit Request</button>
+    </div>
+  </div>
+</form>
+{% endblock %}

@@ -1,0 +1,79 @@
+{% extends "base.html" %}
+{% block title %}Orders & Requests{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div>
+    <h1>Orders &amp; Request Ledger</h1>
+    <p>Track confirmed kit reservations and custom component requisitions.</p>
+  </div>
+  <a href="/catalog" class="btn btn-secondary">Browse Catalog</a>
+</div>
+
+<div class="card" style="margin-bottom:20px;">
+  <h2 style="margin-top:0; font-size:18px;">Kit Reservations</h2>
+  {% if orders %}
+    <table data-testid="orders-table">
+      <thead>
+        <tr>
+          <th>Order ID</th>
+          <th>Student</th>
+          <th>Lab / Method</th>
+          <th>Items</th>
+          <th>Deposit</th>
+          <th>Status</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for o in orders %}
+          <tr data-testid="order-row-{{ o.order_code }}">
+            <td class="mono">{{ o.order_code }}</td>
+            <td>{{ o.full_name }} (<span class="mono">{{ o.roll_number }}</span>)</td>
+            <td>{{ o.lab_room }} ({{ o.pickup_method }})</td>
+            <td>
+              {% for line in o.line_items %}
+                <div><span class="mono">{{ line.sku }}</span> x{{ line.qty }}</div>
+              {% endfor %}
+            </td>
+            <td class="mono">PKR {{ o.total_deposit }}</td>
+            <td><span class="status-badge">{{ o.status }}</span></td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  {% else %}
+    <p style="color:var(--ink-muted); margin-bottom:0;" data-testid="no-orders">No kit reservations recorded yet.</p>
+  {% endif %}
+</div>
+
+<div class="card">
+  <h2 style="margin-top:0; font-size:18px;">Custom Component Requests</h2>
+  {% if custom_requests %}
+    <table data-testid="requests-table">
+      <thead>
+        <tr>
+          <th>Ticket ID</th>
+          <th>Requester</th>
+          <th>Category</th>
+          <th>Specification</th>
+          <th>Qty / Priority</th>
+          <th>Status</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for r in custom_requests %}
+          <tr data-testid="request-row-{{ r.ticket_code }}">
+            <td class="mono">{{ r.ticket_code }}</td>
+            <td>{{ r.requester_name }} (<span class="mono">{{ r.roll_number }}</span>)</td>
+            <td>{{ r.category }}</td>
+            <td>{{ r.item_title }}</td>
+            <td><span class="mono">{{ r.quantity }}</span> / {{ r.priority }}</td>
+            <td><span class="status-badge">{{ r.status }}</span></td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  {% else %}
+    <p style="color:var(--ink-muted); margin-bottom:0;" data-testid="no-requests">No custom requests submitted yet.</p>
+  {% endif %}
+</div>
+{% endblock %}

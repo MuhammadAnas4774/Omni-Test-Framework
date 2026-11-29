@@ -1,0 +1,96 @@
+{% extends "base.html" %}
+{% block title %}Catalog{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div>
+    <h1>Lab Kit Catalog</h1>
+    <p>Check availability by component family, add kits to your tray, and pick up at the assigned lab bench.</p>
+  </div>
+  <a href="/checkout" class="btn btn-secondary" data-testid="open-tray-btn">Review Tray ({{ tray_count }})</a>
+</div>
+
+{% if notice %}
+  <div class="alert alert-info" data-testid="catalog-notice">{{ notice }}</div>
+{% endif %}
+
+<form method="get" action="/catalog" class="card filter-bar" data-testid="catalog-filter-form">
+  <div>
+    <label for="q">Search kit or SKU</label>
+    <input id="q" name="q" type="text" value="{{ q }}" placeholder="ESP32, sensor, KD-PRB-01..." data-testid="search-input">
+  </div>
+  <div>
+    <label for="category">Category</label>
+    <select id="category" name="category" data-testid="category-select">
+      {% for cat in categories %}
+        <option value="{{ cat }}" {% if cat == selected_category %}selected{% endif %}>{{ cat }}</option>
+      {% endfor %}
+    </select>
+  </div>
+  <div>
+    <label for="sort">Sort by</label>
+    <select id="sort" name="sort" data-testid="sort-select">
+      <option value="name_asc" {% if sort == 'name_asc' %}selected{% endif %}>Name (A-Z)</option>
+      <option value="stock_desc" {% if sort == 'stock_desc' %}selected{% endif %}>Stock (High-Low)</option>
+      <option value="deposit_asc" {% if sort == 'deposit_asc' %}selected{% endif %}>Deposit (Low-High)</option>
+    </select>
+  </div>
+  <div style="padding-bottom:6px;">
+    <label class="check-row" style="margin:0;">
+      <input type="checkbox" name="in_stock" value="1" {% if in_stock %}checked{% endif %} data-testid="instock-checkbox">
+      In stock only
+    </label>
+  </div>
+  <div style="display:flex; gap:8px;">
+    <button type="submit" class="btn" data-testid="search-submit">Apply</button>
+    <a href="/catalog" class="btn btn-secondary" data-testid="reset-filters">Clear</a>
+  </div>
+</form>
+
+{% if items %}
+  <div class="catalog-grid" data-testid="catalog-grid">
+    {% for item in items %}
+      <article class="kit-card" data-testid="kit-card-{{ item.sku }}">
+        <div>
+          <div class="kit-meta">
+            <span class="sku-tag">{{ item.sku }}</span>
+            <span>{{ item.category }}</span>
+          </div>
+          <h2>{{ item.name }}</h2>
+          <p class="kit-summary">{{ item.summary }}</p>
+        </div>
+
+        <div>
+          <div style="display:flex; justify-content:space-between; margin-bottom:10px;">
+            {% if item.stock > 0 %}
+              <span class="stock-ok" data-testid="stock-{{ item.sku }}">In stock: {{ item.stock }}</span>
+            {% else %}
+              <span class="stock-out" data-testid="stock-{{ item.sku }}">Out of stock</span>
+            {% endif %}
+            <span class="deposit-text">Deposit PKR {{ item.deposit_pkr }}</span>
+          </div>
+
+          <form method="post" action="/tray/add" style="margin:0;">
+            <input type="hidden" name="sku" value="{{ item.sku }}">
+            <input type="hidden" name="return_to" value="/catalog">
+            <button
+              type="submit"
+              class="btn"
+              style="width:100%;"
+              data-testid="add-item-{{ item.sku }}"
+              {% if item.stock <= 0 %}disabled{% endif %}
+            >
+              {% if item.stock > 0 %}Add to tray{% else %}Unavailable{% endif %}
+            </button>
+          </form>
+        </div>
+      </article>
+    {% endfor %}
+  </div>
+{% else %}
+  <div class="card" style="text-align:center; padding:36px 20px;" data-testid="empty-catalog">
+    <h2 style="margin:0 0 8px; font-size:18px;">No kits match those filters</h2>
+    <p style="margin:0 0 16px; color:var(--ink-muted);">Try another keyword or clear the category filter.</p>
+    <a href="/catalog" class="btn btn-secondary">Show all kits</a>
+  </div>
+{% endif %}
+{% endblock %}

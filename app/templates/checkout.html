@@ -1,0 +1,148 @@
+{% extends "base.html" %}
+{% block title %}Tray & Checkout{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div>
+    <h1>Request Tray &amp; Checkout</h1>
+    <p>Confirm kit quantities and assign a lab pickup room.</p>
+  </div>
+  <a href="/catalog" class="btn btn-secondary">Back to Catalog</a>
+</div>
+
+{% if error %}
+  <div class="alert alert-error" role="alert" data-testid="checkout-error">{{ error }}</div>
+{% endif %}
+
+{% if receipt %}
+  <div class="card" style="border-color:var(--ok-border); background:var(--ok-bg);" data-testid="checkout-receipt">
+    <h2 style="margin-top:0; color:var(--ok);">Reservation Confirmed: <span class="mono" data-testid="receipt-order-code">{{ receipt.order_code }}</span></h2>
+    <p style="margin-bottom:14px;">
+      Held for <strong>{{ receipt.full_name }}</strong> (<span class="mono">{{ receipt.roll_number }}</span>) via
+      <strong>{{ receipt.pickup_method }}</strong> at <strong>{{ receipt.lab_room }}</strong>.
+    </p>
+    <table>
+      <thead>
+        <tr>
+          <th>SKU</th>
+          <th>Kit</th>
+          <th>Qty</th>
+          <th>Deposit</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for line in receipt.lines %}
+          <tr>
+            <td class="mono">{{ line.sku }}</td>
+            <td>{{ line.name }}</td>
+            <td class="mono">{{ line.qty }}</td>
+            <td class="mono">PKR {{ line.subtotal }}</td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+    <div style="margin-top:14px; display:flex; justify-content:space-between; align-items:center;">
+      <strong>Total Refundable Deposit: <span class="mono">PKR {{ receipt.total_deposit }}</span></strong>
+      <a href="/orders" class="btn" data-testid="view-orders-link">View Order Ledger</a>
+    </div>
+  </div>
+{% else %}
+  <div class="two-col">
+    <div class="card">
+      <h2 style="margin-top:0; font-size:18px;">Selected Kits</h2>
+      {% if lines %}
+        <table data-testid="tray-table">
+          <thead>
+            <tr>
+              <th>Kit</th>
+              <th>Qty</th>
+              <th>Subtotal</th>
+              <th></th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for line in lines %}
+              <tr data-testid="tray-row-{{ line.sku }}">
+                <td>
+                  <div style="font-weight:600;">{{ line.name }}</div>
+                  <div class="mono" style="font-size:12px; color:var(--ink-muted);">{{ line.sku }} (max {{ line.stock }})</div>
+                </td>
+                <td>
+                  <div style="display:flex; align-items:center; gap:6px;">
+                    <form method="post" action="/tray/update" style="margin:0;">
+                      <input type="hidden" name="sku" value="{{ line.sku }}">
+                      <input type="hidden" name="action" value="dec">
+                      <button type="submit" class="btn btn-secondary btn-small" data-testid="qty-dec-{{ line.sku }}">-</button>
+                    </form>
+                    <span class="mono" data-testid="qty-val-{{ line.sku }}">{{ line.qty }}</span>
+                    <form method="post" action="/tray/update" style="margin:0;">
+                      <input type="hidden" name="sku" value="{{ line.sku }}">
+                      <input type="hidden" name="action" value="inc">
+                      <button type="submit" class="btn btn-secondary btn-small" data-testid="qty-inc-{{ line.sku }}">+</button>
+                    </form>
+                  </div>
+                </td>
+                <td class="mono">PKR {{ line.subtotal }}</td>
+                <td>
+                  <form method="post" action="/tray/update" style="margin:0;">
+                    <input type="hidden" name="sku" value="{{ line.sku }}">
+                    <input type="hidden" name="action" value="remove">
+                    <button type="submit" class="btn btn-secondary btn-small" data-testid="remove-{{ line.sku }}">Remove</button>
+                  </form>
+                </td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+        <div style="margin-top:14px; text-align:right; font-weight:700;">
+          Total Deposit: <span class="mono" data-testid="tray-total">PKR {{ total_deposit }}</span>
+        </div>
+      {% else %}
+        <p style="color:var(--ink-muted); margin-bottom:0;" data-testid="empty-tray">
+          No kits in your tray yet. Browse the <a href="/catalog">catalog</a> to add hardware.
+        </p>
+      {% endif %}
+    </div>
+
+    <div class="card">
+      <h2 style="margin-top:0; font-size:18px;">Pickup Details</h2>
+      <form method="post" action="/checkout">
+        <div style="margin-bottom:12px;">
+          <label for="full_name">Student Full Name</label>
+          <input id="full_name" name="full_name" type="text" value="{{ form_data.full_name }}" data-testid="checkout-name" required>
+        </div>
+        <div style="margin-bottom:12px;">
+          <label for="roll_number">Roll Number (NNX-NNNN)</label>
+          <input id="roll_number" name="roll_number" type="text" value="{{ form_data.roll_number }}" placeholder="23F-3094" data-testid="checkout-roll" required>
+        </div>
+        <div style="margin-bottom:12px;">
+          <label for="lab_room">Lab Room</label>
+          <select id="lab_room" name="lab_room" data-testid="checkout-room">
+            <option value="Embedded Systems Lab" {% if form_data.lab_room == 'Embedded Systems Lab' %}selected{% endif %}>Embedded Systems Lab</option>
+            <option value="EE Lab 204" {% if form_data.lab_room == 'EE Lab 204' %}selected{% endif %}>EE Lab 204</option>
+            <option value="CS Project Room" {% if form_data.lab_room == 'CS Project Room' %}selected{% endif %}>CS Project Room</option>
+            <option value="Locker Bay B" {% if form_data.lab_room == 'Locker Bay B' %}selected{% endif %}>Locker Bay B</option>
+          </select>
+        </div>
+        <div style="margin-bottom:12px;">
+          <label>Pickup Method</label>
+          <div style="display:flex; gap:16px;">
+            <label class="check-row" style="font-weight:400;">
+              <input type="radio" name="pickup_method" value="counter" {% if form_data.pickup_method == 'counter' %}checked{% endif %} data-testid="pickup-counter">
+              Counter Pickup
+            </label>
+            <label class="check-row" style="font-weight:400;">
+              <input type="radio" name="pickup_method" value="locker" {% if form_data.pickup_method == 'locker' %}checked{% endif %} data-testid="pickup-locker">
+              Self-Service Locker
+            </label>
+          </div>
+        </div>
+        <div style="margin-bottom:16px;">
+          <label for="notes">Course / Project Note</label>
+          <textarea id="notes" name="notes" rows="2" placeholder="Optional course code or bench note" data-testid="checkout-notes">{{ form_data.notes }}</textarea>
+        </div>
+        <button type="submit" class="btn" style="width:100%;" data-testid="submit-checkout">Confirm Reservation</button>
+      </form>
+    </div>
+  </div>
+{% endif %}
+{% endblock %}

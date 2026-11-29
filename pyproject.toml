@@ -1,0 +1,17 @@
+[build-system]
+requires = ["setuptools>=68.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "omni-test-framework"
+version = "1.0.0"
+description = "Modular BDD and Page Object Model test automation framework built on Playwright."
+readme = "README.md"
+requires-python = ">=3.11"
+authors = [
+  { name = "Muhammad Anas", email = "miananns567@gmail.com" },
+  { name = "Usman Bajwa" }
+]
+
+[tool.setuptools.packages.find]
+where = ["src"]

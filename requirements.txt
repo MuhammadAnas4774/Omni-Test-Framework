@@ -1,0 +1,12 @@
+playwright>=1.50.0
+pytest>=8.0.0
+pytest-bdd>=8.0.0
+allure-pytest>=2.13.5
+fastapi>=0.115.0
+uvicorn>=0.30.0
+Jinja2>=3.1.4
+python-multipart>=0.0.12
+openpyxl>=3.1.5
+redis>=5.2.0
+fakeredis>=2.26.0
+requests>=2.32.0
